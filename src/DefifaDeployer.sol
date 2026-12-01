@@ -502,7 +502,7 @@ contract DefifaDeployer is
         }
 
         // Reject ERC-20 games with a zero currency. A zero baseCurrency would cause payout limit lookups
-        // in fulfillCommitmentsOf to silently fail, skipping all commitment payouts.
+        // in fulfillCommitmentsOf to revert, blocking commitment fulfillment and finalization.
         if (launchProjectData.token.token != JBConstants.NATIVE_TOKEN && launchProjectData.token.currency == 0) {
             revert DefifaDeployer_InvalidCurrency({
                 token: launchProjectData.token.token, currency: launchProjectData.token.currency

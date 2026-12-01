@@ -136,8 +136,8 @@ contract DefifaGovernor is Ownable, IDefifaGovernor {
     }
 
     /// @notice Ratify a game's pending scorecard once its timelock has passed. Anyone can call this.
-    /// @dev Records the result before calling the hook and the deployer, so a re-entrant call can't ratify twice. A
-    /// failed payout doesn't block ratification: `fulfillCommitmentsOf` catches it and still queues the final ruleset.
+    /// @dev Records the result before calling the hook and the deployer, so a re-entrant call can't ratify twice. The
+    /// terminal holds any failing split recipient individually, while a structural payout failure reverts fulfillment.
     /// @param gameId The ID of the game.
     /// @param tierWeights The weights of each tier in the pending scorecard.
     /// @return scorecardId The scorecard ID that was ratified.
@@ -177,8 +177,8 @@ contract DefifaGovernor is Ownable, IDefifaGovernor {
         // Bubble up the hook's revert so a failed weight update can't count as ratified.
         Address.verifyCallResult({success: success, returndata: returndata});
 
-        // Fulfill any commitments for the game. The internal try-catch in fulfillCommitmentsOf
-        // handles sendPayoutsOf failures, ensuring the final ruleset is always queued.
+        // Fulfill any commitments for the game and queue the final ruleset. The terminal holds any failing split
+        // recipient individually, while a structural sendPayoutsOf failure reverts fulfillment.
         IDefifaDeployer(CONTROLLER.PROJECTS().ownerOf(gameId)).fulfillCommitmentsOf(gameId);
 
         // Let indexers record the result.
